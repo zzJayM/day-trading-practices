@@ -1,0 +1,282 @@
+{
+  "disclaimer": "All bundled prices are simulated sample data generated for practice. They are not real historical market prices and must not be used for investment decisions.",
+  "timezone": "America/New_York",
+  "session": "US regular hours, 09:30\u201316:00 Eastern, 1-minute bars",
+  "sessions": [
+    {
+      "id": "sim-aapl-2024-11-04",
+      "symbol": "AAPL",
+      "name": "Apple (simulated)",
+      "date": "2024-11-04",
+      "file": "data/sim-aapl-2024-11-04.csv",
+      "bars": 390,
+      "style": "trend_up",
+      "simulated": true,
+      "label": "AAPL \u00b7 2024-11-04 \u00b7 simulated"
+    },
+    {
+      "id": "sim-aapl-2024-11-05",
+      "symbol": "AAPL",
+      "name": "Apple (simulated)",
+      "date": "2024-11-05",
+      "file": "data/sim-aapl-2024-11-05.csv",
+      "bars": 390,
+      "style": "trend_down",
+      "simulated": true,
+      "label": "AAPL \u00b7 2024-11-05 \u00b7 simulated"
+    },
+    {
+      "id": "sim-aapl-2024-11-06",
+      "symbol": "AAPL",
+      "name": "Apple (simulated)",
+      "date": "2024-11-06",
+      "file": "data/sim-aapl-2024-11-06.csv",
+      "bars": 390,
+      "style": "range",
+      "simulated": true,
+      "label": "AAPL \u00b7 2024-11-06 \u00b7 simulated"
+    },
+    {
+      "id": "sim-aapl-2024-11-07",
+      "symbol": "AAPL",
+      "name": "Apple (simulated)",
+      "date": "2024-11-07",
+      "file": "data/sim-aapl-2024-11-07.csv",
+      "bars": 390,
+      "style": "gap_fade",
+      "simulated": true,
+      "label": "AAPL \u00b7 2024-11-07 \u00b7 simulated"
+    },
+    {
+      "id": "sim-aapl-2024-11-08",
+      "symbol": "AAPL",
+      "name": "Apple (simulated)",
+      "date": "2024-11-08",
+      "file": "data/sim-aapl-2024-11-08.csv",
+      "bars": 390,
+      "style": "late_reversal",
+      "simulated": true,
+      "label": "AAPL \u00b7 2024-11-08 \u00b7 simulated"
+    },
+    {
+      "id": "sim-msft-2024-11-04",
+      "symbol": "MSFT",
+      "name": "Microsoft (simulated)",
+      "date": "2024-11-04",
+      "file": "data/sim-msft-2024-11-04.csv",
+      "bars": 390,
+      "style": "trend_down",
+      "simulated": true,
+      "label": "MSFT \u00b7 2024-11-04 \u00b7 simulated"
+    },
+    {
+      "id": "sim-msft-2024-11-05",
+      "symbol": "MSFT",
+      "name": "Microsoft (simulated)",
+      "date": "2024-11-05",
+      "file": "data/sim-msft-2024-11-05.csv",
+      "bars": 390,
+      "style": "range",
+      "simulated": true,
+      "label": "MSFT \u00b7 2024-11-05 \u00b7 simulated"
+    },
+    {
+      "id": "sim-msft-2024-11-06",
+      "symbol": "MSFT",
+      "name": "Microsoft (simulated)",
+      "date": "2024-11-06",
+      "file": "data/sim-msft-2024-11-06.csv",
+      "bars": 390,
+      "style": "gap_fade",
+      "simulated": true,
+      "label": "MSFT \u00b7 2024-11-06 \u00b7 simulated"
+    },
+    {
+      "id": "sim-msft-2024-11-07",
+      "symbol": "MSFT",
+      "name": "Microsoft (simulated)",
+      "date": "2024-11-07",
+      "file": "data/sim-msft-2024-11-07.csv",
+      "bars": 390,
+      "style": "late_reversal",
+      "simulated": true,
+      "label": "MSFT \u00b7 2024-11-07 \u00b7 simulated"
+    },
+    {
+      "id": "sim-msft-2024-11-08",
+      "symbol": "MSFT",
+      "name": "Microsoft (simulated)",
+      "date": "2024-11-08",
+      "file": "data/sim-msft-2024-11-08.csv",
+      "bars": 390,
+      "style": "trend_up",
+      "simulated": true,
+      "label": "MSFT \u00b7 2024-11-08 \u00b7 simulated"
+    },
+    {
+      "id": "sim-nvda-2024-11-04",
+      "symbol": "NVDA",
+      "name": "NVIDIA (simulated)",
+      "date": "2024-11-04",
+      "file": "data/sim-nvda-2024-11-04.csv",
+      "bars": 390,
+      "style": "range",
+      "simulated": true,
+      "label": "NVDA \u00b7 2024-11-04 \u00b7 simulated"
+    },
+    {
+      "id": "sim-nvda-2024-11-05",
+      "symbol": "NVDA",
+      "name": "NVIDIA (simulated)",
+      "date": "2024-11-05",
+      "file": "data/sim-nvda-2024-11-05.csv",
+      "bars": 390,
+      "style": "gap_fade",
+      "simulated": true,
+      "label": "NVDA \u00b7 2024-11-05 \u00b7 simulated"
+    },
+    {
+      "id": "sim-nvda-2024-11-06",
+      "symbol": "NVDA",
+      "name": "NVIDIA (simulated)",
+      "date": "2024-11-06",
+      "file": "data/sim-nvda-2024-11-06.csv",
+      "bars": 390,
+      "style": "late_reversal",
+      "simulated": true,
+      "label": "NVDA \u00b7 2024-11-06 \u00b7 simulated"
+    },
+    {
+      "id": "sim-nvda-2024-11-07",
+      "symbol": "NVDA",
+      "name": "NVIDIA (simulated)",
+      "date": "2024-11-07",
+      "file": "data/sim-nvda-2024-11-07.csv",
+      "bars": 390,
+      "style": "trend_up",
+      "simulated": true,
+      "label": "NVDA \u00b7 2024-11-07 \u00b7 simulated"
+    },
+    {
+      "id": "sim-nvda-2024-11-08",
+      "symbol": "NVDA",
+      "name": "NVIDIA (simulated)",
+      "date": "2024-11-08",
+      "file": "data/sim-nvda-2024-11-08.csv",
+      "bars": 390,
+      "style": "trend_down",
+      "simulated": true,
+      "label": "NVDA \u00b7 2024-11-08 \u00b7 simulated"
+    },
+    {
+      "id": "sim-tsla-2024-11-04",
+      "symbol": "TSLA",
+      "name": "Tesla (simulated)",
+      "date": "2024-11-04",
+      "file": "data/sim-tsla-2024-11-04.csv",
+      "bars": 390,
+      "style": "gap_fade",
+      "simulated": true,
+      "label": "TSLA \u00b7 2024-11-04 \u00b7 simulated"
+    },
+    {
+      "id": "sim-tsla-2024-11-05",
+      "symbol": "TSLA",
+      "name": "Tesla (simulated)",
+      "date": "2024-11-05",
+      "file": "data/sim-tsla-2024-11-05.csv",
+      "bars": 390,
+      "style": "late_reversal",
+      "simulated": true,
+      "label": "TSLA \u00b7 2024-11-05 \u00b7 simulated"
+    },
+    {
+      "id": "sim-tsla-2024-11-06",
+      "symbol": "TSLA",
+      "name": "Tesla (simulated)",
+      "date": "2024-11-06",
+      "file": "data/sim-tsla-2024-11-06.csv",
+      "bars": 390,
+      "style": "trend_up",
+      "simulated": true,
+      "label": "TSLA \u00b7 2024-11-06 \u00b7 simulated"
+    },
+    {
+      "id": "sim-tsla-2024-11-07",
+      "symbol": "TSLA",
+      "name": "Tesla (simulated)",
+      "date": "2024-11-07",
+      "file": "data/sim-tsla-2024-11-07.csv",
+      "bars": 390,
+      "style": "trend_down",
+      "simulated": true,
+      "label": "TSLA \u00b7 2024-11-07 \u00b7 simulated"
+    },
+    {
+      "id": "sim-tsla-2024-11-08",
+      "symbol": "TSLA",
+      "name": "Tesla (simulated)",
+      "date": "2024-11-08",
+      "file": "data/sim-tsla-2024-11-08.csv",
+      "bars": 390,
+      "style": "range",
+      "simulated": true,
+      "label": "TSLA \u00b7 2024-11-08 \u00b7 simulated"
+    },
+    {
+      "id": "sim-spy-2024-11-04",
+      "symbol": "SPY",
+      "name": "S&P 500 ETF (simulated)",
+      "date": "2024-11-04",
+      "file": "data/sim-spy-2024-11-04.csv",
+      "bars": 390,
+      "style": "late_reversal",
+      "simulated": true,
+      "label": "SPY \u00b7 2024-11-04 \u00b7 simulated"
+    },
+    {
+      "id": "sim-spy-2024-11-05",
+      "symbol": "SPY",
+      "name": "S&P 500 ETF (simulated)",
+      "date": "2024-11-05",
+      "file": "data/sim-spy-2024-11-05.csv",
+      "bars": 390,
+      "style": "trend_up",
+      "simulated": true,
+      "label": "SPY \u00b7 2024-11-05 \u00b7 simulated"
+    },
+    {
+      "id": "sim-spy-2024-11-06",
+      "symbol": "SPY",
+      "name": "S&P 500 ETF (simulated)",
+      "date": "2024-11-06",
+      "file": "data/sim-spy-2024-11-06.csv",
+      "bars": 390,
+      "style": "trend_down",
+      "simulated": true,
+      "label": "SPY \u00b7 2024-11-06 \u00b7 simulated"
+    },
+    {
+      "id": "sim-spy-2024-11-07",
+      "symbol": "SPY",
+      "name": "S&P 500 ETF (simulated)",
+      "date": "2024-11-07",
+      "file": "data/sim-spy-2024-11-07.csv",
+      "bars": 390,
+      "style": "range",
+      "simulated": true,
+      "label": "SPY \u00b7 2024-11-07 \u00b7 simulated"
+    },
+    {
+      "id": "sim-spy-2024-11-08",
+      "symbol": "SPY",
+      "name": "S&P 500 ETF (simulated)",
+      "date": "2024-11-08",
+      "file": "data/sim-spy-2024-11-08.csv",
+      "bars": 390,
+      "style": "gap_fade",
+      "simulated": true,
+      "label": "SPY \u00b7 2024-11-08 \u00b7 simulated"
+    }
+  ]
+}

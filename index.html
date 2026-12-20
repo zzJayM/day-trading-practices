@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Day Trading Practice</title>
+    <meta
+      name="description"
+      content="Free browser practice tool for replaying simulated US stock minute bars. Practice only, not financial advice."
+    />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f6e6b'/><path d='M6 22 L12 14 L17 18 L26 8' fill='none' stroke='white' stroke-width='3'/></svg>" />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Free practice tool</p>
+        <h1>Day Trading Practice</h1>
+      </div>
+      <nav class="tabs" aria-label="Main">
+        <button type="button" class="tab is-active" data-tab="practice" aria-selected="true">Practice</button>
+        <button type="button" class="tab" data-tab="journal" aria-selected="false">Journal</button>
+        <button type="button" class="tab" data-tab="weekly" aria-selected="false">Weekly summary</button>
+      </nav>
+    </header>
+
+    <p class="banner">
+      Practice only — not financial advice. Bundled prices are
+      <strong>simulated sample data</strong>, not real market history. No account, server, or paid data feed is used.
+    </p>
+
+    <main>
+      <section data-view="practice" class="practice-layout">
+        <div class="chart-panel">
+          <div class="session-toolbar">
+            <label>
+              Stock
+              <select id="symbol"></select>
+            </label>
+            <label>
+              Sample day
+              <select id="session"></select>
+            </label>
+            <button type="button" id="load-sample">Load day</button>
+            <label class="file-label">
+              Import CSV
+              <input id="import-file" type="file" accept=".csv,text/csv" />
+            </label>
+            <label>
+              Import symbol
+              <input id="import-symbol" type="text" maxlength="12" placeholder="e.g. AMD" />
+            </label>
+          </div>
+
+          <div class="chart-meta">
+            <div>
+              <h2 id="session-title">Loading sample day…</h2>
+              <p id="data-badge" class="badge">Simulated sample data — not real market prices</p>
+            </div>
+            <div class="quote">
+              <span id="clock">--:-- ET</span>
+              <strong id="last-price">—</strong>
+              <span id="progress" class="muted">Candle 0 of 0</span>
+            </div>
+          </div>
+
+          <div id="chart" class="chart" role="img" aria-label="Candlestick chart of the replayed session"></div>
+
+          <div class="replay-controls">
+            <button type="button" id="step">Step candle</button>
+            <button type="button" id="play">Play</button>
+            <label>
+              Speed
+              <select id="speed">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1× (1 candle / sec)</option>
+                <option value="2">2×</option>
+                <option value="5">5×</option>
+                <option value="10">10×</option>
+                <option value="30">30×</option>
+              </select>
+            </label>
+            <button type="button" id="reset" class="ghost">Reset day</button>
+            <p class="hint">Space plays or pauses. Right arrow steps one candle. Future candles stay hidden.</p>
+          </div>
+        </div>
+
+        <aside class="trade-panel">
+          <h2>Practice account</h2>
+          <p class="muted">Starting cash $25,000. One position at a time. Fills use the current candle close.</p>
+          <dl class="stats">
+            <div><dt>Cash</dt><dd id="cash">$25,000.00</dd></div>
+            <div><dt>Equity</dt><dd id="equity">$25,000.00</dd></div>
+            <div><dt>Position</dt><dd id="position">Flat</dd></div>
+            <div><dt>Protection</dt><dd id="stop-target">No stop or target</dd></div>
+            <div><dt>Realized P/L</dt><dd id="realized">$0.00</dd></div>
+            <div><dt>Open P/L</dt><dd id="unrealized">$0.00</dd></div>
+            <div><dt>Total P/L</dt><dd id="total-pnl">$0.00</dd></div>
+          </dl>
+
+          <form id="order-form" class="order-form" onsubmit="return false;">
+            <label>
+              Shares
+              <input id="shares" type="number" min="1" step="1" value="10" />
+            </label>
+            <label>
+              Stop loss (optional)
+              <input id="stop" type="number" min="0" step="0.01" placeholder="Price" />
+            </label>
+            <label>
+              Profit target (optional)
+              <input id="target" type="number" min="0" step="0.01" placeholder="Price" />
+            </label>
+            <div class="order-buttons">
+              <button type="button" id="buy" class="buy">Buy / Long</button>
+              <button type="button" id="short" class="sell">Sell / Short</button>
+            </div>
+            <button type="button" id="close-pos" class="ghost" disabled>Close position</button>
+          </form>
+
+          <h3>Trade log</h3>
+          <ul id="trade-log" class="trade-log"></ul>
+
+          <label class="notes-label">
+            Session notes
+            <textarea id="notes" rows="4" placeholder="What did you notice? What will you repeat or avoid?"></textarea>
+          </label>
+          <button type="button" id="save-session">Save session</button>
+          <p id="status" class="status" role="status">Loading…</p>
+        </aside>
+      </section>
+
+      <section data-view="journal" hidden>
+        <div class="section-head">
+          <h2>Saved sessions</h2>
+          <p class="muted">Stored only in this browser’s local storage.</p>
+        </div>
+        <div id="journal-list" class="card-list"></div>
+      </section>
+
+      <section data-view="weekly" hidden>
+        <div class="section-head">
+          <h2>Weekly summary</h2>
+          <p class="muted">Weeks start on Monday and use the date you saved each practice session.</p>
+        </div>
+        <div id="overall-stats" class="overall-stats"></div>
+        <div id="weekly-list" class="card-list"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        For education and practice only. Not financial advice, not a broker, and not a recommendation to buy or sell any security.
+        Sample days are generated simulations.
+      </p>
+    </footer>
+
+    <script src="./vendor/lightweight-charts.standalone.production.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
