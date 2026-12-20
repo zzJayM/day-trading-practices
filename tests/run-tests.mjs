@@ -11,7 +11,23 @@ import {
   markToMarket,
   openPosition,
 } from "../js/trading.js";
-import { overallSummary, weeklySummaries, weekKey } from "../js/weekly.js";
+import { detailedStats, overallSummary, weeklySummaries, weekKey } from "../js/weekly.js";
+import {
+  accessLevel,
+  canImportCsv,
+  canStartSampleSession,
+  defaultBillingState,
+  recordSessionStart,
+  sessionsRemainingThisWeek,
+  trialDaysRemaining,
+  visibleJournalSessions,
+} from "../js/access.js";
+import {
+  BILLING_CONFIG,
+  checkoutUnavailableReason,
+  isCheckoutReady,
+  isPaypalPlanId,
+} from "../js/billing-config.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -215,6 +231,84 @@ test("weekly summary counts trades, win rate, and P/L", () => {
   const overall = overallSummary(sessions);
   assert.equal(overall.tradeCount, 4);
   assert.equal(overall.sessionCount, 3);
+});
+
+test("new visitors start a 7-day trial with full access", () => {
+  const now = new Date("2026-12-20T12:00:00.000Z");
+  const state = defaultBillingState(now);
+  assert.equal(trialDaysRemaining(state, now), 7);
+  assert.equal(accessLevel(state, now), "trial");
+  assert.equal(canImportCsv(state, now), true);
+  assert.equal(canStartSampleSession(state, now), true);
+});
+
+test("after the trial, free plan allows 3 sample sessions per week", () => {
+  const started = new Date("2026-12-01T12:00:00.000Z");
+  const now = new Date("2026-12-20T12:00:00.000Z");
+  let state = defaultBillingState(started);
+  assert.equal(accessLevel(state, now), "free");
+  assert.equal(canImportCsv(state, now), false);
+  const memory = {
+    store: {},
+    getItem(key) {
+      return this.store[key] ?? null;
+    },
+    setItem(key, value) {
+      this.store[key] = value;
+    },
+  };
+  state = recordSessionStart(state, now, memory);
+  state = recordSessionStart(state, now, memory);
+  state = recordSessionStart(state, now, memory);
+  assert.equal(sessionsRemainingThisWeek(state, now), 0);
+  assert.equal(canStartSampleSession(state, now), false);
+});
+
+test("free journal view keeps only the current week", () => {
+  const started = new Date("2026-12-01T12:00:00.000Z");
+  const now = new Date("2026-12-20T12:00:00.000Z");
+  const state = defaultBillingState(started);
+  const sessions = [
+    { id: "new", savedAt: "2026-12-18T15:00:00.000Z" },
+    { id: "old", savedAt: "2026-12-08T15:00:00.000Z" },
+  ];
+  const visible = visibleJournalSessions(sessions, state, now);
+  assert.deepEqual(
+    visible.map((session) => session.id),
+    ["new"]
+  );
+});
+
+test("detailed stats include profit factor and long/short counts", () => {
+  const stats = detailedStats([
+    {
+      totalPnl: 30,
+      trades: [
+        { side: "long", pnl: 40 },
+        { side: "short", pnl: -10 },
+      ],
+    },
+  ]);
+  assert.equal(stats.longTrades, 1);
+  assert.equal(stats.shortTrades, 1);
+  assert.equal(stats.profitFactor, 4);
+});
+
+test("PayPal checkout stays inactive until public plan configuration is added", () => {
+  assert.equal(BILLING_CONFIG.paymentsEnabled, false);
+  assert.equal(BILLING_CONFIG.paypalClientId, "");
+  assert.equal(isCheckoutReady("monthly"), false);
+  assert.match(checkoutUnavailableReason("annual"), /not active yet/i);
+  assert.equal(isPaypalPlanId("P-5ML4271244454362WXNWU5NQ"), true);
+  assert.equal(
+    isCheckoutReady("monthly", {
+      paymentsEnabled: true,
+      paypalClientId: "public-client-id",
+      planIds: { monthly: "P-5ML4271244454362WXNWU5NQ" },
+      subscribeUrls: {},
+    }),
+    true
+  );
 });
 
 console.log("All tests passed.");

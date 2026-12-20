@@ -6,7 +6,7 @@
     <title>Day Trading Practice</title>
     <meta
       name="description"
-      content="Free browser practice tool for replaying simulated US stock minute bars. Practice only, not financial advice."
+      content="Browser practice tool for replaying simulated US stock minute bars. Includes a 7-day trial. Practice only, not financial advice."
     />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f6e6b'/><path d='M6 22 L12 14 L17 18 L26 8' fill='none' stroke='white' stroke-width='3'/></svg>" />
     <link rel="stylesheet" href="./css/styles.css" />
@@ -14,19 +14,21 @@
   <body>
     <header class="topbar">
       <div>
-        <p class="eyebrow">Free practice tool</p>
+        <p class="eyebrow">Practice tool with a free trial</p>
         <h1>Day Trading Practice</h1>
+        <p id="access-status" class="access-status">Checking trial status…</p>
       </div>
       <nav class="tabs" aria-label="Main">
         <button type="button" class="tab is-active" data-tab="practice" aria-selected="true">Practice</button>
         <button type="button" class="tab" data-tab="journal" aria-selected="false">Journal</button>
         <button type="button" class="tab" data-tab="weekly" aria-selected="false">Weekly summary</button>
+        <button type="button" class="tab" data-tab="pricing" aria-selected="false">Pricing</button>
       </nav>
     </header>
 
     <p class="banner">
       Practice only — not financial advice. Bundled prices are
-      <strong>simulated sample data</strong>, not real market history. No account, server, or paid data feed is used.
+      <strong>simulated sample data</strong>, not real market history. Payments are not active yet.
     </p>
 
     <main>
@@ -51,6 +53,7 @@
               <input id="import-symbol" type="text" maxlength="12" placeholder="e.g. AMD" />
             </label>
           </div>
+          <p id="limit-note" class="limit-note" hidden></p>
 
           <div class="chart-meta">
             <div>
@@ -134,6 +137,7 @@
         <div class="section-head">
           <h2>Saved sessions</h2>
           <p class="muted">Stored only in this browser’s local storage.</p>
+          <p id="journal-limit" class="limit-note" hidden></p>
         </div>
         <div id="journal-list" class="card-list"></div>
       </section>
@@ -142,9 +146,55 @@
         <div class="section-head">
           <h2>Weekly summary</h2>
           <p class="muted">Weeks start on Monday and use the date you saved each practice session.</p>
+          <p id="weekly-limit" class="limit-note" hidden></p>
         </div>
         <div id="overall-stats" class="overall-stats"></div>
+        <div id="detailed-stats" class="detailed-stats" hidden></div>
         <div id="weekly-list" class="card-list"></div>
+      </section>
+
+      <section data-view="pricing" hidden>
+        <div class="section-head">
+          <h2>Pricing</h2>
+          <p class="muted">Start with 7 days of full access. No credit card is required for the trial.</p>
+        </div>
+        <div id="pricing-status" class="pricing-status"></div>
+        <div class="plan-grid" id="plan-grid"></div>
+        <div class="compare-grid">
+          <article class="plan-card">
+            <h3>Free trial · 7 days</h3>
+            <p>Full access to every paid feature, with no credit card required.</p>
+            <ul>
+              <li>Unlimited practice sessions</li>
+              <li>Minute-by-minute replay</li>
+              <li>Long and short trades with stops and targets</li>
+              <li>Journal and weekly summary</li>
+              <li>CSV import</li>
+            </ul>
+          </article>
+          <article class="plan-card">
+            <h3>Free version after the trial</h3>
+            <p>The app stays usable if you do not subscribe.</p>
+            <ul>
+              <li>Up to 3 practice sessions per week on the bundled sample days</li>
+              <li>Replay, long and short trades, stops, and targets</li>
+              <li>The current week’s summary</li>
+            </ul>
+          </article>
+          <article class="plan-card">
+            <h3>Paid features</h3>
+            <ul>
+              <li>Unlimited practice sessions</li>
+              <li>Full journal history</li>
+              <li>CSV import</li>
+              <li>More detailed statistics</li>
+            </ul>
+          </article>
+        </div>
+        <p class="muted checkout-note">
+          Payments are not connected yet. Subscribe buttons will not charge anyone until PayPal subscription plan IDs or PayPal subscribe buttons are added.
+          This static site also cannot securely prove that someone paid. Reliable paid access needs accounts and server-side PayPal verification.
+        </p>
       </section>
     </main>
 

@@ -61,3 +61,38 @@ export function weeklySummaries(sessions) {
 export function overallSummary(sessions) {
   return summarizeSessions(sessions);
 }
+
+export function detailedStats(sessions) {
+  const trades = sessions.flatMap((session) => session.trades || []);
+  const wins = trades.filter((trade) => trade.pnl > 0);
+  const losses = trades.filter((trade) => trade.pnl < 0);
+  const longTrades = trades.filter((trade) => trade.side === "long");
+  const shortTrades = trades.filter((trade) => trade.side === "short");
+  const grossProfit = wins.reduce((sum, trade) => sum + trade.pnl, 0);
+  const grossLoss = Math.abs(losses.reduce((sum, trade) => sum + trade.pnl, 0));
+  const bestTrade = trades.reduce((best, trade) => (!best || trade.pnl > best.pnl ? trade : best), null);
+  const worstTrade = trades.reduce((worst, trade) => (!worst || trade.pnl < worst.pnl ? trade : worst), null);
+  const bestSession = sessions.reduce(
+    (best, session) => (!best || session.totalPnl > best.totalPnl ? session : best),
+    null
+  );
+  const worstSession = sessions.reduce(
+    (worst, session) => (!worst || session.totalPnl < worst.totalPnl ? session : worst),
+    null
+  );
+
+  return {
+    ...summarizeSessions(sessions),
+    longTrades: longTrades.length,
+    shortTrades: shortTrades.length,
+    longWinRate: winRate(longTrades),
+    shortWinRate: winRate(shortTrades),
+    avgWin: wins.length ? grossProfit / wins.length : 0,
+    avgLoss: losses.length ? -(grossLoss / losses.length) : 0,
+    profitFactor: grossLoss === 0 ? (grossProfit > 0 ? Infinity : 0) : grossProfit / grossLoss,
+    bestTradePnl: bestTrade ? bestTrade.pnl : 0,
+    worstTradePnl: worstTrade ? worstTrade.pnl : 0,
+    bestSessionPnl: bestSession ? bestSession.totalPnl : 0,
+    worstSessionPnl: worstSession ? worstSession.totalPnl : 0,
+  };
+}

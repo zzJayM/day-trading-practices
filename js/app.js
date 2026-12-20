@@ -10,7 +10,27 @@ import {
   openPosition,
 } from "./trading.js";
 import { createSessionId, deleteSession, loadSessions, upsertSession } from "./storage.js";
-import { overallSummary, weeklySummaries } from "./weekly.js";
+import { detailedStats, overallSummary, weeklySummaries, weekKey } from "./weekly.js";
+import {
+  PLANS,
+  checkoutUnavailableReason,
+  isCheckoutReady,
+  subscribeUrlFor,
+} from "./billing-config.js";
+import { renderPaypalSubscribeButton } from "./paypal-checkout.js";
+import {
+  accessStatusText,
+  canImportCsv,
+  canStartSampleSession,
+  canViewDetailedStats,
+  canViewFullJournal,
+  canViewPastWeeklySummaries,
+  loadBillingState,
+  recordInitialLoad,
+  recordSessionStart,
+  sessionsRemainingThisWeek,
+  visibleJournalSessions,
+} from "./access.js";
 import {
   cash,
   escapeHtml,
@@ -42,6 +62,7 @@ const state = {
   notes: "",
   chart: null,
   imported: false,
+  billing: null,
 };
 
 const els = {};
@@ -74,9 +95,83 @@ function showView(name) {
   }
   if (name === "journal") renderJournal();
   if (name === "weekly") renderWeekly();
-  if (name === "practice" && state.chart) {
+  if (name === "pricing") renderPricing();
+  if (name === "practice" && state.chart && state.bars.length) {
     state.chart.setVisibleBars(visibleBars());
   }
+}
+
+function refreshAccessUi() {
+  const now = new Date();
+  els.accessStatus.textContent = accessStatusText(state.billing, now);
+  const importAllowed = canImportCsv(state.billing, now);
+  els.importFile.disabled = !importAllowed;
+  els.importSymbol.disabled = !importAllowed;
+  const remaining = sessionsRemainingThisWeek(state.billing, now);
+  if (!canStartSampleSession(state.billing, now)) {
+    els.limitNote.hidden = false;
+    els.limitNote.textContent =
+      "Free plan limit reached: 3 sample practice sessions this week. Open Pricing to see the trial and paid plans.";
+    els.loadSample.disabled = true;
+  } else if (Number.isFinite(remaining)) {
+    els.limitNote.hidden = false;
+    els.limitNote.textContent = `Free plan: ${remaining} sample practice session${
+      remaining === 1 ? "" : "s"
+    } left this week. CSV import is a paid feature after the trial.`;
+    els.loadSample.disabled = false;
+  } else {
+    els.limitNote.hidden = true;
+    els.loadSample.disabled = false;
+  }
+}
+
+function renderPricing() {
+  els.pricingStatus.innerHTML = `<strong>${escapeHtml(accessStatusText(state.billing))}</strong>
+    <p class="muted">The 7-day trial starts automatically on first visit. No credit card is required.</p>`;
+  els.planGrid.innerHTML = PLANS.map((plan) => {
+    const ready = isCheckoutReady(plan.id);
+    const reason = checkoutUnavailableReason(plan.id);
+    return `<article class="plan-card">
+      <h3>${escapeHtml(plan.name)}</h3>
+      <p class="plan-price">${escapeHtml(plan.priceLabel)} <span class="muted">${escapeHtml(plan.cadence)}</span></p>
+      <p>${escapeHtml(plan.billed)}</p>
+      ${plan.equivalent ? `<p class="muted">Equals ${escapeHtml(plan.equivalent)}</p>` : ""}
+      <button type="button" data-plan="${escapeHtml(plan.id)}">${
+        ready ? `Subscribe with PayPal` : "Payments not active yet"
+      }</button>
+      <div class="paypal-button-slot" id="paypal-${escapeHtml(plan.id)}"></div>
+      <p class="muted">${escapeHtml(
+        reason || "PayPal checkout is configured, but this site still cannot verify a subscription by itself."
+      )}</p>
+    </article>`;
+  }).join("");
+
+  for (const plan of PLANS) {
+    if (!isCheckoutReady(plan.id)) continue;
+    const slot = document.getElementById(`paypal-${plan.id}`);
+    renderPaypalSubscribeButton(slot, plan.id).catch((error) => {
+      if (slot) slot.textContent = error.message;
+    });
+  }
+}
+
+function startCheckout(planId) {
+  if (!isCheckoutReady(planId)) {
+    const reason = checkoutUnavailableReason(planId);
+    setStatus(reason, "error");
+    els.pricingStatus.insertAdjacentHTML(
+      "beforeend",
+      `<p class="status" data-kind="error">${escapeHtml(reason)}</p>`
+    );
+    return;
+  }
+  const hostedUrl = subscribeUrlFor(planId);
+  if (hostedUrl) {
+    window.open(hostedUrl, "_blank", "noopener,noreferrer");
+    return;
+  }
+  const slot = document.getElementById(`paypal-${planId}`);
+  slot?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 async function loadCatalog() {
@@ -101,8 +196,12 @@ function fillDates() {
     .join("");
 }
 
-async function loadSampleSession() {
+async function loadSampleSession({ countTowardLimit = true } = {}) {
   pause();
+  if (countTowardLimit && !canStartSampleSession(state.billing)) {
+    refreshAccessUi();
+    throw new Error("Free plan limit reached: 3 sample practice sessions this week.");
+  }
   const session = state.catalog.sessions.find((item) => item.id === els.session.value);
   if (!session) throw new Error("Choose a sample session first.");
   const response = await fetch(`./${session.file}`);
@@ -116,6 +215,10 @@ async function loadSampleSession() {
     simulated: true,
     title: `${session.symbol} · ${session.date}`,
   });
+  if (countTowardLimit) {
+    state.billing = recordSessionStart(state.billing);
+    refreshAccessUi();
+  }
 }
 
 function startSession(meta) {
@@ -334,6 +437,9 @@ function saveCurrentSession() {
 }
 
 async function importCsvFile(file) {
+  if (!canImportCsv(state.billing)) {
+    throw new Error("CSV import is available during the trial and on a paid plan.");
+  }
   const text = await file.text();
   const bars = parseMinuteCsv(text);
   const symbol = (els.importSymbol.value || "IMPORT").trim().toUpperCase() || "IMPORT";
@@ -350,7 +456,20 @@ async function importCsvFile(file) {
 }
 
 function renderJournal() {
-  const sessions = loadSessions();
+  const allSessions = loadSessions();
+  const sessions = visibleJournalSessions(allSessions, state.billing);
+  const hiddenCount = allSessions.length - sessions.length;
+  if (!canViewFullJournal(state.billing)) {
+    els.journalLimit.hidden = false;
+    els.journalLimit.textContent =
+      hiddenCount > 0
+        ? `Free plan shows this week's journal only. ${hiddenCount} older session${
+            hiddenCount === 1 ? "" : "s"
+          } stay saved and unlock with full journal history.`
+        : "Free plan shows this week's journal only. Full journal history is a paid feature.";
+  } else {
+    els.journalLimit.hidden = true;
+  }
   if (!sessions.length) {
     els.journalList.innerHTML = `<p class="empty">No saved sessions yet. Finish a practice day and save it here.</p>`;
     return;
@@ -385,8 +504,25 @@ function renderJournal() {
     .join("");
 }
 
+function formatProfitFactor(value) {
+  if (!Number.isFinite(value)) return "∞";
+  return value.toFixed(2);
+}
+
 function renderWeekly() {
-  const sessions = loadSessions();
+  const allSessions = loadSessions();
+  const currentKey = weekKey(new Date());
+  const limited = !canViewPastWeeklySummaries(state.billing);
+  const sessions = limited
+    ? allSessions.filter((session) => weekKey(session.savedAt || Date.now()) === currentKey)
+    : allSessions;
+  if (limited) {
+    els.weeklyLimit.hidden = false;
+    els.weeklyLimit.textContent =
+      "Free plan shows the current week's summary. Past weeks and detailed statistics are paid features.";
+  } else {
+    els.weeklyLimit.hidden = true;
+  }
   const overall = overallSummary(sessions);
   els.overallStats.innerHTML = `
     <div><span>Sessions</span><strong>${overall.sessionCount}</strong></div>
@@ -394,6 +530,24 @@ function renderWeekly() {
     <div><span>Win rate</span><strong>${pct(overall.winRate)}</strong></div>
     <div><span>Total P/L</span><strong class="${pnlClass(overall.totalPnl)}">${money(overall.totalPnl)}</strong></div>
   `;
+  if (canViewDetailedStats(state.billing)) {
+    const detail = detailedStats(sessions);
+    els.detailedStats.hidden = false;
+    els.detailedStats.innerHTML = `
+      <div><span>Avg P/L per trade</span><strong class="${pnlClass(detail.avgPnlPerTrade)}">${money(detail.avgPnlPerTrade)}</strong></div>
+      <div><span>Wins / losses</span><strong>${detail.wins} / ${detail.losses}</strong></div>
+      <div><span>Profit factor</span><strong>${formatProfitFactor(detail.profitFactor)}</strong></div>
+      <div><span>Avg win</span><strong class="${pnlClass(detail.avgWin)}">${money(detail.avgWin)}</strong></div>
+      <div><span>Avg loss</span><strong class="${pnlClass(detail.avgLoss)}">${money(detail.avgLoss)}</strong></div>
+      <div><span>Best / worst trade</span><strong>${money(detail.bestTradePnl)} / ${money(detail.worstTradePnl)}</strong></div>
+      <div><span>Long trades / win rate</span><strong>${detail.longTrades} / ${pct(detail.longWinRate)}</strong></div>
+      <div><span>Short trades / win rate</span><strong>${detail.shortTrades} / ${pct(detail.shortWinRate)}</strong></div>
+      <div><span>Best / worst session</span><strong>${money(detail.bestSessionPnl)} / ${money(detail.worstSessionPnl)}</strong></div>
+    `;
+  } else {
+    els.detailedStats.hidden = true;
+    els.detailedStats.innerHTML = "";
+  }
   const weeks = weeklySummaries(sessions);
   if (!weeks.length) {
     els.weeklyList.innerHTML = `<p class="empty">Save a practice session to see weekly stats.</p>`;
@@ -451,13 +605,25 @@ function bind() {
   els.journalList = $("journal-list");
   els.weeklyList = $("weekly-list");
   els.overallStats = $("overall-stats");
+  els.detailedStats = $("detailed-stats");
+  els.accessStatus = $("access-status");
+  els.limitNote = $("limit-note");
+  els.journalLimit = $("journal-limit");
+  els.weeklyLimit = $("weekly-limit");
+  els.pricingStatus = $("pricing-status");
+  els.planGrid = $("plan-grid");
 
   document.querySelectorAll("[data-tab]").forEach((tab) => {
     tab.addEventListener("click", () => showView(tab.dataset.tab));
   });
   els.symbol.addEventListener("change", fillDates);
   els.loadSample.addEventListener("click", () => {
-    loadSampleSession().catch((error) => setStatus(error.message, "error"));
+    loadSampleSession({ countTowardLimit: true }).catch((error) => setStatus(error.message, "error"));
+  });
+  els.planGrid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-plan]");
+    if (!button) return;
+    startCheckout(button.dataset.plan);
   });
   els.importFile.addEventListener("change", () => {
     const file = els.importFile.files?.[0];
@@ -500,10 +666,20 @@ function bind() {
 
 async function init() {
   bind();
+  state.billing = loadBillingState();
+  refreshAccessUi();
+  renderPricing();
   state.chart = createReplayChart($("chart"));
   try {
     await loadCatalog();
-    await loadSampleSession();
+    if (!canStartSampleSession(state.billing)) {
+      refreshAccessUi();
+      setStatus("Free plan limit reached for this week. You can still review the journal and current week's summary.");
+      return;
+    }
+    await loadSampleSession({ countTowardLimit: false });
+    state.billing = recordInitialLoad(state.billing);
+    refreshAccessUi();
   } catch (error) {
     setStatus(error.message, "error");
   }
