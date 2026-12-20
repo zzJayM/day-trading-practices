@@ -1,8 +1,10 @@
 # Day Trading Practice
 
-A free, browser-based practice tool for replaying a US stock trading day one minute at a time. It is meant for beginners and for people who cannot watch the live market session.
+A browser-based practice tool for replaying a US stock trading day one minute at a time. It is meant for beginners and for people who cannot watch the live market session. New visitors get a 7-day trial of the full feature set. After the trial, a limited free version remains available.
 
 **Practice only. This is not financial advice, not a broker, and not a recommendation to buy or sell any security.**
+
+**Payments are not active.** The app does not charge anyone. PayPal is the planned payment provider, but no PayPal products, plans, or subscriptions have been created from this repository.
 
 ## What the app does
 
@@ -15,7 +17,29 @@ A free, browser-based practice tool for replaying a US stock trading day one min
 - Shows a journal of saved sessions and a weekly summary with trade count, win rate, and total profit or loss.
 - Includes sample days for AAPL, MSFT, NVDA, TSLA, and SPY.
 - Lets you import your own minute-bar CSV file.
+- Shows trial status and days remaining.
+- Includes a Pricing screen for the monthly, annual, and 2-year plans.
 - Runs entirely in the browser. There is no server, account, or paid data feed.
+
+## Trial, free version, and paid plans
+
+On first visit, the app starts a **7-day free trial** with no credit card. During the trial you get unlimited practice sessions, minute-by-minute replay, long and short trades with stops and targets, the journal, the weekly summary, and CSV import.
+
+If the trial ends without a subscription, the app keeps a limited free version:
+
+- Up to 3 practice sessions per week on the bundled sample days
+- The current week's summary
+- Replay, long and short trades, stops, and targets
+
+Paid features are unlimited sessions, full journal history, CSV import, and more detailed statistics.
+
+Planned prices:
+
+- Monthly: **$6.99 per month**
+- Annual: **$65.88 per year**, billed once a year, equal to $5.49 per month
+- 2-year: **$119.76 paid all at once**, equal to $4.99 per month
+
+These limits are stored in browser `localStorage`. Anyone can clear or edit that storage, so the limits can be bypassed. Reliable paid access needs user accounts and server-side payment verification. This static site cannot securely enforce a subscription.
 
 ## Sample data is simulated
 
@@ -106,7 +130,26 @@ The candlestick chart uses TradingView Lightweight Charts, which is vendored in 
 node tests/run-tests.mjs
 ```
 
-The tests cover CSV parsing, sample files, long and short accounting, stop and target fills, session-end flattening, and weekly summary stats.
+The tests cover CSV parsing, sample files, long and short accounting, stop and target fills, session-end flattening, weekly summary stats, trial and free-plan limits, and inactive PayPal checkout configuration.
+
+## PayPal setup still needed
+
+PayPal is not connected. Do not put a PayPal Client Secret or other secret credentials in this repository.
+
+To prepare real PayPal subscriptions later, the account owner would still need to:
+
+1. Create or use a PayPal Business account.
+2. In the PayPal dashboard, create three subscription plans:
+   - Monthly, $6.99 billed every month
+   - Annual, $65.88 billed once a year
+   - 2-year, $119.76 billed every 2 years
+3. Copy the public Client ID and the three plan IDs (`P-...`) into `js/billing-config.js`. Optional hosted subscribe-button URLs can go in `subscribeUrls`.
+4. Set `paymentsEnabled` to `true` only after those public values are in place.
+5. Add a server that verifies PayPal subscriptions and webhooks before unlocking paid features. The browser must not grant paid access just because a PayPal button returned an approval.
+
+Until that work is done, the Pricing buttons say that payments are not active yet, and no charge is made.
+
+`js/billing-config.js` is the only checkout configuration file. It should contain public Client ID and plan ID values only.
 
 ## Disclaimer
 

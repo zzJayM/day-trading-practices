@@ -29,10 +29,16 @@ h1, h2, h3 {
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
 }
 
-.topbar, main, footer, .banner {
+.topbar, main, footer, .banner, .access-status {
   width: min(1280px, calc(100% - 32px));
   margin-left: auto;
   margin-right: auto;
+}
+.access-status {
+  width: auto;
+  margin: 8px 0 0;
+  color: var(--teal-dark);
+  font-weight: 650;
 }
 
 .topbar {
@@ -95,7 +101,7 @@ button.sell { background: var(--sell); border-color: var(--sell); color: white; 
   gap: 16px;
 }
 
-.chart-panel, .trade-panel, .journal-card, .week-card, .overall-stats {
+.chart-panel, .trade-panel, .journal-card, .week-card, .overall-stats, .detailed-stats, .plan-card, .pricing-status {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -192,12 +198,43 @@ textarea { width: 100%; resize: vertical; }
 .journal-card h3, .week-card h3 { margin: 0; }
 .notes { white-space: pre-wrap; }
 
-.overall-stats {
+.limit-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff6df;
+  border: 1px solid #ead7a2;
+}
+.overall-stats, .detailed-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
   padding: 16px;
   margin-bottom: 12px;
+}
+.detailed-stats { grid-template-columns: repeat(3, 1fr); }
+.pricing-status { padding: 16px; margin-bottom: 12px; }
+.plan-grid, .compare-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.plan-card { padding: 16px; display: flex; flex-direction: column; }
+.plan-card h3 { margin-top: 0; }
+.plan-card button { margin-top: auto; }
+.plan-price { font-size: 1.6rem; margin: 8px 0 0; }
+.plan-card ul { padding-left: 18px; }
+.checkout-note { margin-top: 8px; }
+.paypal-button-slot { margin-top: 10px; min-height: 0; }
+.paypal-hosted-link {
+  display: inline-block;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #ffc439;
+  color: #111;
+  text-decoration: none;
+  font-weight: 650;
 }
 .overall-stats span { display: block; color: var(--muted); font-size: 0.85rem; }
 .week-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
@@ -207,12 +244,12 @@ footer { padding: 24px 0 36px; font-size: 0.92rem; }
 @media (max-width: 900px) {
   .topbar, .practice-layout { display: grid; }
   .practice-layout { grid-template-columns: 1fr; }
-  .overall-stats, .week-card dl, .stats { grid-template-columns: 1fr 1fr; }
+  .overall-stats, .detailed-stats, .week-card dl, .stats, .plan-grid, .compare-grid { grid-template-columns: 1fr 1fr; }
   .chart { height: 320px; }
 }
 
 @media (max-width: 560px) {
   .topbar, main, footer, .banner { width: min(100% - 20px, 1280px); }
-  .overall-stats, .week-card dl, .stats { grid-template-columns: 1fr; }
+  .overall-stats, .detailed-stats, .week-card dl, .stats, .plan-grid, .compare-grid { grid-template-columns: 1fr; }
   .session-toolbar label, .replay-controls label { width: 100%; }
 }
